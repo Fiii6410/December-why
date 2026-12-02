@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>december.ts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Source+Code+Pro:wght@400;700&family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=Roboto+Mono:wght@400;700&family=Ubuntu+Mono:wght@400;700&family=Inconsolata:wght@400;700&family=Share+Tech+Mono&family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ui:#0e1016}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#e8e8ee;font-family:Inter,system-ui,sans-serif}
+button{background:#ff3d71;color:#fff;border:0;border-radius:8px;padding:12px;font-size:16px;font-weight:600;cursor:pointer}
+#stage{display:flex;position:fixed;inset:0;background:#000;align-items:center;justify-content:center}
+#frame{position:relative;height:100vh;aspect-ratio:9/16;max-width:100vw;overflow:hidden;background:#000;perspective:1000px}
+#cam{position:absolute;left:50%;top:54%;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
+#ide{position:absolute;left:0;top:0;width:1150px;height:720px;transform-origin:0 0;background:var(--bg);border-radius:10px;overflow:hidden;font-family:Inter,sans-serif;font-size:12px;color:#9aa0b0;box-shadow:0 0 0 1px #222,0 40px 120px #000;transition:background 1s}
+.abs{position:absolute}
+#title{left:0;right:0;top:0;height:30px;background:var(--ui);text-align:center;line-height:30px;font-size:12px;border-bottom:1px solid #1a1d27}
+#title .dots{position:absolute;left:12px;top:0}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+#act{left:0;top:30px;bottom:26px;width:46px;background:#0a0c11;display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:14px;font-size:20px}
+#act span{opacity:.55}#act span:first-child{opacity:1}
+#exp{left:46px;top:30px;bottom:26px;width:224px;background:var(--ui);padding:10px 0;font-size:13px;line-height:24px;border-right:1px solid #1a1d27}
+#exp h6{margin:0 0 6px;padding:0 14px;font-size:11px;letter-spacing:.1em;font-weight:600;color:#8a90a0}
+.f{padding-left:14px;white-space:nowrap}.f.d1{padding-left:28px}.f.d2{padding-left:44px}
+.f.act{background:#1f2433;color:#fff}
+.ic{display:inline-block;width:18px;font-size:9px;font-weight:700;margin-right:4px;text-align:center}
+#tabs{left:270px;right:0;top:30px;height:34px;background:var(--ui);display:flex}
+.tab{padding:0 16px;line-height:34px;font-size:12.5px;border-right:1px solid #1a1d27;color:#7a8090}
+.tab.on{background:var(--bg);color:#fff;border-top:2px solid #4aa8ff;transition:background 1s}
+#bc{left:270px;right:0;top:64px;height:24px;line-height:24px;padding-left:16px;font-size:12px;color:#7a8090}
+#ed{left:270px;right:70px;top:88px;height:476px;overflow:hidden}
+#code{position:absolute;left:0;top:0;padding-top:6px;white-space:pre;font-family:'Fira Code',monospace;font-size:17px;line-height:26px;color:var(--pn);transition:none}
+.ln{height:26px;position:relative;transition:filter .4s,opacity .4s}
+.ln i{display:inline-block;width:50px;padding-right:18px;text-align:right;color:#3d4457;font-style:normal;user-select:none}
+.ln.cl i{color:#9aa0b0}
+.ln.cl::before{content:"";position:absolute;left:0;right:-2000px;top:0;bottom:0;background:#ffffff09}
+.kw{color:var(--kw)}.fn{color:var(--fn)}.fn2{color:var(--fn2)}.fn3{color:var(--fn3)}.st{color:var(--st)}.vr{color:var(--vr)}.pn{color:var(--pn)}.cm{color:#566}
+.cur{display:inline-block;width:2px;height:21px;background:#fff;vertical-align:-4px;margin-left:-1px;box-shadow:0 0 10px #fff,0 0 24px #8cf;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+#mini{right:0;top:88px;width:70px;height:476px;background:#ffffff05;padding:8px 6px;overflow:hidden}
+#mini div{height:3px;margin-bottom:2px;border-radius:1px;opacity:.7}
+#term{left:270px;right:0;bottom:26px;height:130px;background:var(--ui);border-top:1px solid #1a1d27;font:12.5px/18px 'JetBrains Mono',monospace;padding:6px 14px;overflow:hidden}
+#term b{color:#fff;font-family:Inter;font-size:11px;letter-spacing:.08em;margin-right:14px}
+#term span{color:#7a8090;font-family:Inter;font-size:11px;margin-right:12px}
+#tl{margin-top:4px;color:#a9b1d6}
+#status{left:0;right:0;bottom:0;height:26px;background:#1a5fb4;color:#fff;font-size:12px;line-height:26px;padding:0 12px;display:flex;gap:18px}
+#status .r{margin-left:auto;display:flex;gap:18px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#000 100%);z-index:4}
+#end{position:absolute;inset:0;background:#05060a;display:flex;align-items:center;justify-content:center;z-index:6;opacity:0;pointer-events:none;transition:opacity 1.5s;font:700 34px 'Fira Code',monospace;color:#ff4d6d}
+</style></head><body>
+<div id="stage"><div id="frame">
+ <div id="cam"><div id="ide">
+  <div id="title" class="abs"><span class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span id="ttl"></span></div>
+  <div id="act" class="abs"><span>📄</span><span>🔍</span><span>⑂</span><span>▷</span><span>⊞</span></div>
+  <div id="exp" class="abs"><h6>EXPLORER</h6><h6 id="proj" style="color:#fff;margin-bottom:8px">▾ PROJECT</h6>
+    <div class="f">▾ src</div>
+    <div class="f d1 act"><span class="ic" style="color:#4aa8ff">TS</span>december.ts</div>
+    <div class="f d1"><span class="ic" style="color:#4aa8ff">TS</span>memory.ts</div>
+    <div class="f d1"><span class="ic" style="color:#4aa8ff">TS</span>weather.ts</div>
+    <div class="f d1"><span class="ic" style="color:#4aa8ff">TS</span>index.ts</div>
+    <div class="f">▸ node_modules</div>
+    <div class="f">▾ public</div>
+    <div class="f d1"><span class="ic" style="color:#ffc857">♪</span>december.mp3</div>
+    <div class="f"><span class="ic" style="color:#ffc857">{}</span>package.json</div>
+    <div class="f"><span class="ic" style="color:#2fd4c8">{}</span>tsconfig.json</div>
+    <div class="f"><span class="ic" style="color:#aab">M↓</span>README.md</div>
+    <div class="f"><span class="ic" style="color:#f4733b">◆</span>.gitignore</div>
+  </div>
+  <div id="tabs" class="abs"><div class="tab on">TS &nbsp;december.ts</div><div class="tab">TS &nbsp;memory.ts</div><div class="tab">{} &nbsp;package.json</div></div>
+  <div id="bc" class="abs">src › december.ts › <span style="color:#ffc857">ƒ december</span></div>
+  <div id="ed" class="abs"><div id="code"></div></div>
+  <div id="mini" class="abs"></div>
+  <div id="term" class="abs"><b>TERMINAL</b><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><div id="tl">$ tsx src/december.ts</div></div>
+  <div id="status" class="abs"><span> main*</span><span>⊗ 0 &nbsp;⚠ 0</span><div class="r"><span id="pos">Ln 1, Col 1</span><span>Spaces: 2</span><span>UTF-8</span><span>TypeScript</span><span>Prettier ✓</span></div></div>
+ </div></div>
+ <div id="vig"></div><div id="end">december</div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+// === PENGATURAN: nama akun & file lagu (taruh file lagu di folder yang sama dengan html ini) ===
+const USERNAME='denjoedays';
+const AUDIO_SRC='december.mp3';
+// === GANTI LIRIK DI SINI (satu baris per baris, antara tanda ` `) ===
+const LYRICS=`Pain is never permanent but tonight it's killing me
+I hope you get your ballroom floor
+Your perfect house with rose red doors
+I'm the last thing you'd remember
+It's been a long, lonely December
+I wish I'd known that less is more
+But I was passed out on the floor
+And that's the last thing I remember
+It's been a long, lonely December`;
+// === JADWAL (detik) kapan tiap baris lirik MULAI diketik, disamakan dengan video ===
+const CUES=[9,15,17,21,24,27,29,32,35];   // baris lirik ke-1, ke-2, dst
+const CUE_DECEMBER=36;   // detik untuk baris penutup december();
+const END_AT=38;         // detik layar penutup muncul
+
+// Tema warna & font yang bergantian
+const PAL=[
+ {bg:'#05060a',kw:'#c678ff',fn:'#2ee6d6',fn2:'#4aa8ff',fn3:'#ff4d6d',st:'#ffc857',vr:'#2fd4c8',pn:'#aab3c5'},
+ {bg:'#14151d',kw:'#ff79c6',fn:'#50fa7b',fn2:'#8be9fd',fn3:'#ffb86c',st:'#f1fa8c',vr:'#bd93f9',pn:'#f8f8f2'},
+ {bg:'#11121a',kw:'#bb9af7',fn:'#7aa2f7',fn2:'#7dcfff',fn3:'#f7768e',st:'#9ece6a',vr:'#e0af68',pn:'#a9b1d6'},
+ {bg:'#1b1c17',kw:'#f92672',fn:'#a6e22e',fn2:'#66d9ef',fn3:'#fd971f',st:'#e6db74',vr:'#ae81ff',pn:'#f8f8f2'},
+ {bg:'#00212b',kw:'#859900',fn:'#268bd2',fn2:'#2aa198',fn3:'#dc322f',st:'#b58900',vr:'#6c71c4',pn:'#93a1a1'}];
+const FONTS=[['Fira Code',17,400],['JetBrains Mono',17,700],['Source Code Pro',17,400],['Space Mono',16,400],['IBM Plex Mono',17,600],
+ ['Roboto Mono',17,400],['Ubuntu Mono',19,700],['Inconsolata',19,700],['Share Tech Mono',17,400],['VT323',24,400]];
+function applyStyle(i){
+  const p=PAL[i%PAL.length], f=FONTS[i%FONTS.length], ide=$('ide');
+  for(const k in p) ide.style.setProperty('--'+k,p[k]);
+  ide.style.background=p.bg;
+  const c=$('code'); c.style.fontFamily=`'${f[0]}',monospace`; c.style.fontSize=f[1]+'px'; c.style.fontWeight=f[2];
+}
+
+// Teks lirik dipakai APA ADANYA (persis seperti yang ditempel) di dalam string
+const FRAMES=[
+ t=>[['vr','heart'],['pn','.'],['fn','say'],['pn','('],['st',t],['pn',');']],
+ t=>[['vr','me'],['pn','.'],['fn2','feel'],['pn','('],['st',t],['pn',');']],
+ t=>[['kw','await '],['vr','night'],['pn','.'],['fn3','remember'],['pn','('],['st',t],['pn',');']],
+ t=>[['vr','console'],['pn','.'],['fn','log'],['pn','('],['st',t],['pn',');']],
+ t=>[['kw','return '],['fn2','sing'],['pn','('],['st',t],['pn',');']]];
+function build(lines){
+  const L=[
+   [['kw','import '],['pn','{ '],['vr','remember'],['pn',' } '],['kw','from '],['st','"./memory"'],['pn',';']],
+   [['kw','import '],['pn','{ '],['vr','weather'],['pn',' } '],['kw','from '],['st','"./weather"'],['pn',';']],
+   [],
+   [['kw','export async function '],['fn','december'],['pn','() {']],
+   [['pn','  '],['kw','const '],['vr','weather'],['pn',' = { rain: '],['kw','true'],['pn',' };']],
+   [['pn','  '],['kw','let '],['vr','rain'],['pn',' = '],['st','"heavy"'],['pn',';']],
+   []];
+  let n=0;
+  lines.forEach(l=>{ const t=l.trim();
+    if(!t){L.push([]);return}
+    L.push([['pn','  '],...FRAMES[n%FRAMES.length](JSON.stringify(t))]); n++; });
+  L.push([],[['pn','  '],['fn3','december'],['pn','();']],[['pn','}']]);
+  return L;
+}
+
+async function start(){
+  const lines=LYRICS.trim().split('\n'), user=USERNAME;
+  $('ttl').textContent='december.ts — '+user; $('proj').textContent='▾ '+user.toUpperCase();
+  const audio=new Audio(AUDIO_SRC); const hasAudio=true;
+  const L=build(lines), code=$('code'), mini=$('mini');
+  const rows=L.map((s,i)=>{
+    const d=document.createElement('div'); d.className='ln'; d.innerHTML='<i>'+(i+1)+'</i>';
+    const c=document.createElement('span'); d.appendChild(c); code.appendChild(d);
+    const m=document.createElement('div'); mini.appendChild(m);
+    return {d,c,s,m};});
+  applyStyle(0);
+
+  const cur=document.createElement('span'); cur.className='cur';
+  let r=0, done=false, scrollY=0, fx=575, fy=360, S=1, RX=16, RY=-22, RZ=-3, BL=0, col=1;
+
+  // Daftar shot kamera: vis = lebar IDE yang terlihat (px), focus = target
+  const SHOTS=[
+   {vis:1250,rx:16,ry:-22,rz:-3,focus:'center',bl:0,dur:3.5},
+   {vis:430,rx:12,ry:-14,rz:-5,focus:'cur',bl:1,dur:6},
+   {vis:620,rx:6,ry:30,rz:3,focus:'cur',bl:.8,dur:5},
+   {vis:480,rx:10,ry:24,rz:2,focus:'side',bl:0,dur:3.5},
+   {vis:400,rx:14,ry:-10,rz:-6,focus:'cur',bl:1,dur:5},
+   {vis:540,rx:40,ry:-6,rz:-10,focus:'cur',bl:1,dur:5},
+   {vis:380,rx:8,ry:10,rz:14,focus:'cur',bl:1,dur:5},
+   {vis:1000,rx:28,ry:16,rz:6,focus:'center',bl:0,dur:3},
+   {vis:470,rx:-8,ry:-28,rz:-2,focus:'cur',bl:1,dur:5},
+   {vis:700,rx:20,ry:-4,rz:4,focus:'cur',bl:.6,dur:5}];
+  const start=performance.now(); let last=start, styleIdx=0;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now; const t=(now-start)/1000, W=$('frame').clientWidth;
+    // pilih shot
+    let sh, acc=0; const cyc=SHOTS.reduce((a,s)=>a+s.dur,0), tt=t%cyc;
+    for(sh of SHOTS){ if(tt<acc+sh.dur) break; acc+=sh.dur; }
+    if(done) sh={vis:1150,rx:14,ry:-18,rz:-3,focus:'center',bl:0};
+    // scroll editor vertikal seperti editor asli
+    const rowTop=rows[Math.min(r,rows.length-1)].d.offsetTop, edH=476;
+    const wantScroll=Math.max(0,rowTop-edH*.55); scrollY+=(wantScroll-scrollY)*(1-Math.exp(-dt*6));
+    code.style.transform=`translateY(${-scrollY}px)`;
+    // titik fokus
+    let tx=575,ty=360;
+    if(sh.focus==='cur'){ if(cur.isConnected){ tx=270+Math.min(cur.offsetLeft,760); ty=88+cur.parentNode.parentNode.offsetTop-scrollY+13; } else {tx=400;ty=250} }
+    else if(sh.focus==='side'){tx=150;ty=210}
+    const k=1-Math.exp(-dt*(sh.focus==='cur'?5:2.2)), k2=1-Math.exp(-dt*1.8);
+    fx+=(tx-fx)*k; fy+=(ty-fy)*k;
+    S+=((W/sh.vis)-S)*k2; RX+=(sh.rx+Math.sin(t*.5)*3-RX)*k2; RY+=(sh.ry+Math.sin(t*.37)*5-RY)*k2; RZ+=(sh.rz+Math.sin(t*.23)*2-RZ)*k2; BL+=(sh.bl-BL)*k2;
+    $('cam').style.transform=`rotateX(${RX}deg) rotateY(${RY}deg) rotateZ(${RZ}deg) scale(${S})`;
+    $('ide').style.transform=`translate(${-fx}px,${-fy}px)`;
+    // depth-of-field per baris
+    rows.forEach((o,i)=>{const d=Math.abs(i-r);o.d.style.filter=d&&BL>.05?`blur(${Math.min(d*1.3,7)*BL}px)`:'none';o.d.style.opacity=BL>.05?Math.max(.18,1-d*.2*BL):1;o.d.classList.toggle('cl',i===r&&!done)});
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  const sleep=ms=>new Promise(x=>setTimeout(x,ms));
+  // jadwal per baris (null = baris header, langsung diketik di awal)
+  const cueOf=n=>n<CUES.length?CUES[n]:CUES[CUES.length-1]+2.5*(n-CUES.length+1);
+  const rc=[null,null,null,null,null,null,null]; let ln=0;
+  lines.forEach(l=>{ if(!l.trim()) rc.push(null); else rc.push(cueOf(ln++)); });
+  rc.push(null, ln? cueOf(ln-1)+2.2 : CUE_DECEMBER, null);
+  rc[rc.length-2]=Math.max(CUE_DECEMBER, rc[rc.length-2]||0);
+  // coba putar lagu otomatis; jika browser memblokir, mulai begitu layar disentuh/diklik
+  try{ await audio.play(); }catch(e){
+    const hint=document.createElement('div');
+    hint.style.cssText='position:absolute;left:0;right:0;bottom:6%;text-align:center;z-index:9;color:#8a90a0;font:14px Inter,sans-serif';
+    hint.textContent='ketuk layar untuk memulai'; $('frame').appendChild(hint);
+    await new Promise(r=>document.addEventListener('pointerdown',r,{once:true}));
+    hint.remove(); try{ await audio.play(); }catch(e2){}
+  }
+  const T0=performance.now(), clock=()=>(performance.now()-T0)/1000;
+  const rowLen=i=>rows[i].s.reduce((a,x)=>a+x[1].length,0);
+  let hdrChars=0; for(let i=0;i<7;i++) hdrChars+=rowLen(i);
+  const firstCue=rc.find(x=>x!=null)||9;
+  const hdrDelay=Math.min(110,Math.max(25,((firstCue-1.5-0.8)*1000)/(hdrChars+20)));
+  const tl=$('tl'); await sleep(800);
+  for(r=0;r<rows.length;r++){
+    const row=rows[r]; col=1;
+    if(r>0 && r%3===0){ styleIdx++; applyStyle(styleIdx); }
+    const len=rowLen(r); let delay=hdrDelay;
+    if(rc[r]!=null){
+      while(clock()<rc[r]) await sleep(30);
+      let next=null; for(let j=r+1;j<rows.length;j++) if(rc[j]!=null){next=rc[j];break;}
+      const span=(next!=null?next-rc[r]:3)-0.7;
+      delay=Math.min(120,Math.max(20,(span*1000)/Math.max(1,len)));
+    }
+    for(const [cls,txt] of row.s){
+      const sp=document.createElement('span'); sp.className=cls; row.c.appendChild(sp);
+      for(const ch of txt){ sp.textContent+=ch; row.c.appendChild(cur); col++;
+        $('pos').textContent=`Ln ${r+1}, Col ${col}`; await sleep(delay*(.75+Math.random()*.5)); }
+    }
+    row.c.appendChild(cur);
+    row.m.style.width=Math.min(58,len*.9)+'px'; row.m.style.background=getComputedStyle($('ide')).getPropertyValue('--fn');
+    if(len){ tl.innerHTML+=`<br><span style="color:#50fa7b;font-size:12px;margin:0">✓</span> compiled line ${r+1}`; const ex=tl.innerHTML.split('<br>'); if(ex.length>5) tl.innerHTML=ex.slice(-5).join('<br>'); }
+    await sleep(rc[r]!=null?120:hdrDelay*3);
+  }
+  done=true; while(clock()<END_AT) await sleep(50); $('end').style.opacity=1;
+}
+start();
+</script></body></html>
